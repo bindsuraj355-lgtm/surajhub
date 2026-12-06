@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies — Suraj Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">SURAJ <span>HUB</span></a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="movies.html" class="nav-link active">Movies</a>
+            <a href="serials.html" class="nav-link">Serials</a>
+            <a href="cricket.html" class="nav-link">Cricket</a>
+            <a href="music.html" class="nav-link">Music</a>
+        </nav>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search movies...">
+        </div>
+    </header>
+
+    <main>
+        <div class="page-banner">
+            <a href="index.html" class="back-btn">← Back to Home</a>
+            <h1>🎬 Movies Library</h1>
+            <p>Stream the latest Bollywood, Hollywood, and South Indian blockbusters in HD.</p>
+        </div>
+
+        <div class="grid" id="listGrid"></div>
+    </main>
+
+    <div class="modal" id="playerModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Title</h3>
+                <button class="close-btn" onclick="closePlayer()">&times;</button>
+            </div>
+            <div class="player-screen">
+                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 1rem;">▶</div>
+                <p style="font-weight: 600; font-size: 1.1rem;">Playing Movie on Suraj Hub</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Attach your MP4/HLS movie stream URL here</p>
+            </div>
+            <div class="modal-info">
+                <p id="modalMeta" style="color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;"></p>
+                <p id="modalDesc" style="color: var(--text-muted);"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Suraj Hub Entertainment. Movies • Serials • Live Cricket • Music.</footer>
+
+    <script>
+        const movies = [
+            { title: "Galactic Horizon", meta: "2026 • Sci-Fi • 2h 18m", badge: "4K HD", desc: "A deep-space rescue crew uncovers an ancient signal beyond Neptune.", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80" },
+            { title: "Midnight in Mumbai", meta: "2025 • Thriller • 2h 05m", badge: "HD", desc: "One rainy night connects four strangers in a high-stakes mystery.", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80" },
+            { title: "Shadow Protocol", meta: "2026 • Action • 2h 12m", badge: "NEW", desc: "An undercover agent races against time across three continents.", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80" },
+            { title: "The Last Monsoon", meta: "2025 • Drama • 1h 58m", badge: "HD", desc: "A heartfelt journey of reunion in a coastal village.", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80" },
+            { title: "Desert Stormers", meta: "2026 • Adventure • 2h 10m", badge: "4K HD", desc: "An expedition team crosses uncharted dunes to recover a lost artifact.", img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80" },
+            { title: "Echoes of Tomorrow", meta: "2025 • Mystery • 1h 54m", badge: "HD", desc: "A scientist discovers messages arriving from 24 hours in the future.", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        function render(list) {
+            document.getElementById('listGrid').innerHTML = list.map(m => `
+                <div class="card" onclick="openPlayer('${m.title.replace(/'/g, "\\'")}', '${m.meta}', '${m.desc.replace(/'/g, "\\'")}')">
+                    <div class="card-thumb">
+                        <span class="card-badge">${m.badge}</span>
+                        <img src="${m.img}" alt="${m.title}" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${m.title}</div>
+                        <div class="card-meta">${m.meta}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            render(movies.filter(m => m.title.toLowerCase().includes(q) || m.meta.toLowerCase().includes(q)));
+        });
+
+        function openPlayer(title, meta, desc) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMeta').textContent = meta;
+            document.getElementById('modalDesc').textContent = desc;
+            document.getElementById('playerModal').classList.add('open');
+        }
+        function closePlayer() { document.getElementById('playerModal').classList.remove('open'); }
+        document.getElementById('playerModal').addEventListener('click', (e) => { if (e.target.id === 'playerModal') closePlayer(); });
+
+        render(movies);
+    </script>
+</body>
+</html>

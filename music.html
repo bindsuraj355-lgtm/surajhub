@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music — Suraj Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">SURAJ <span>HUB</span></a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="movies.html" class="nav-link">Movies</a>
+            <a href="serials.html" class="nav-link">Serials</a>
+            <a href="cricket.html" class="nav-link">Cricket</a>
+            <a href="music.html" class="nav-link active">Music</a>
+        </nav>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search songs & playlists...">
+        </div>
+    </header>
+
+    <main>
+        <div class="page-banner">
+            <a href="index.html" class="back-btn">← Back to Home</a>
+            <h1>🎵 Music & Playlists</h1>
+            <p>Listen to top Bollywood hits, indie tracks, acoustic sessions, and 24/7 radio.</p>
+        </div>
+
+        <div class="grid" id="listGrid"></div>
+    </main>
+
+    <div class="modal" id="playerModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Title</h3>
+                <button class="close-btn" onclick="closePlayer()">&times;</button>
+            </div>
+            <div class="player-screen">
+                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 1rem;">♫</div>
+                <p style="font-weight: 600; font-size: 1.1rem;">Playing Audio on Suraj Hub</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Attach your &lt;audio&gt; MP3/AAC stream URL here</p>
+            </div>
+            <div class="modal-info">
+                <p id="modalMeta" style="color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;"></p>
+                <p id="modalDesc" style="color: var(--text-muted);"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Suraj Hub Entertainment. Movies • Serials • Live Cricket • Music.</footer>
+
+    <script>
+        const tracks = [
+            { title: "Top 50 Bollywood & Indie Hits", meta: "Playlist • 50 Tracks • Lossless", badge: "TOP CHARTS", desc: "Non-stop chartbusters, acoustic sessions, and trending party anthems.", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80" },
+            { title: "Lo-Fi Chill & Focus Beats", meta: "24/7 Live Radio • Instrumental", badge: "LIVE RADIO", desc: "Relaxing ambient beats for late-night study, coding, or unwinding.", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80" },
+            { title: "Unplugged Sufi Nights", meta: "Album • 14 Tracks", badge: "ACOUSTIC", desc: "Soulful live acoustic performances recorded in studio.", img: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=600&q=80" },
+            { title: "Retro 90s Evergreen Melodies", meta: "Playlist • 40 Tracks", badge: "CLASSIC", desc: "Timeless romantic hits and golden era classics.", img: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=600&q=80" },
+            { title: "Workout & High-Energy Bass", meta: "Mix • 30 Tracks", badge: "FITNESS", desc: "High-tempo electronic and hip-hop tracks to power your workout.", img: "https://images.unsplash.com/photo-1571330735066-03aaa9429d89?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        function render(list) {
+            document.getElementById('listGrid').innerHTML = list.map(t => `
+                <div class="card" onclick="openPlayer('${t.title.replace(/'/g, "\\'")}', '${t.meta}', '${t.desc.replace(/'/g, "\\'")}')">
+                    <div class="card-thumb">
+                        <span class="card-badge">${t.badge}</span>
+                        <img src="${t.img}" alt="${t.title}" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${t.title}</div>
+                        <div class="card-meta">${t.meta}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            render(tracks.filter(t => t.title.toLowerCase().includes(q) || t.meta.toLowerCase().includes(q)));
+        });
+
+        function openPlayer(title, meta, desc) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMeta').textContent = meta;
+            document.getElementById('modalDesc').textContent = desc;
+            document.getElementById('playerModal').classList.add('open');
+        }
+        function closePlayer() { document.getElementById('playerModal').classList.remove('open'); }
+        document.getElementById('playerModal').addEventListener('click', (e) => { if (e.target.id === 'playerModal') closePlayer(); });
+
+        render(tracks);
+    </script>
+</body>
+</html>

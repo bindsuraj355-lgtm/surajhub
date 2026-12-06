@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serials — Suraj Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">SURAJ <span>HUB</span></a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="movies.html" class="nav-link">Movies</a>
+            <a href="serials.html" class="nav-link active">Serials</a>
+            <a href="cricket.html" class="nav-link">Cricket</a>
+            <a href="music.html" class="nav-link">Music</a>
+        </nav>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search serials...">
+        </div>
+    </header>
+
+    <main>
+        <div class="page-banner">
+            <a href="index.html" class="back-btn">← Back to Home</a>
+            <h1>📺 Serials & TV Shows</h1>
+            <p>Watch daily family dramas, latest episodes, and trending web series on Suraj Hub.</p>
+        </div>
+
+        <div class="grid" id="listGrid"></div>
+    </main>
+
+    <div class="modal" id="playerModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Title</h3>
+                <button class="close-btn" onclick="closePlayer()">&times;</button>
+            </div>
+            <div class="player-screen">
+                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 1rem;">▶</div>
+                <p style="font-weight: 600; font-size: 1.1rem;">Playing Episode on Suraj Hub</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Attach your episode stream URL here</p>
+            </div>
+            <div class="modal-info">
+                <p id="modalMeta" style="color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;"></p>
+                <p id="modalDesc" style="color: var(--text-muted);"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Suraj Hub Entertainment. Movies • Serials • Live Cricket • Music.</footer>
+
+    <script>
+        const serials = [
+            { title: "The Royal Dynasty", meta: "Season 3 • 12 Episodes", badge: "NEW EPISODE", desc: "Power struggles and family secrets unfold in a modern business empire.", img: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?auto=format&fit=crop&w=600&q=80" },
+            { title: "Ghar Ki Kahani", meta: "Daily Soap • Ep 412", badge: "DAILY", desc: "Heartwarming family drama celebrating traditions, bonds, and new beginnings.", img: "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=600&q=80" },
+            { title: "Cyber Crime Unit", meta: "Season 1 • 8 Episodes", badge: "WEB SERIES", desc: "Elite detectives track down high-profile digital heists in Bengaluru.", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80" },
+            { title: "rishton Ka Safar", meta: "Family Drama • Ep 285", badge: "TRENDING", desc: "Two contrasting families come together through an unexpected alliance.", img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" },
+            { title: "City Hospital", meta: "Season 2 • 16 Episodes", badge: "DRAMA", desc: "Doctors navigate life-saving emergencies and personal dilemmas.", img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        function render(list) {
+            document.getElementById('listGrid').innerHTML = list.map(s => `
+                <div class="card" onclick="openPlayer('${s.title.replace(/'/g, "\\'")}', '${s.meta}', '${s.desc.replace(/'/g, "\\'")}')">
+                    <div class="card-thumb">
+                        <span class="card-badge">${s.badge}</span>
+                        <img src="${s.img}" alt="${s.title}" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${s.title}</div>
+                        <div class="card-meta">${s.meta}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            render(serials.filter(s => s.title.toLowerCase().includes(q) || s.meta.toLowerCase().includes(q)));
+        });
+
+        function openPlayer(title, meta, desc) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMeta').textContent = meta;
+            document.getElementById('modalDesc').textContent = desc;
+            document.getElementById('playerModal').classList.add('open');
+        }
+        function closePlayer() { document.getElementById('playerModal').classList.remove('open'); }
+        document.getElementById('playerModal').addEventListener('click', (e) => { if (e.target.id === 'playerModal') closePlayer(); });
+
+        render(serials);
+    </script>
+</body>
+</html>

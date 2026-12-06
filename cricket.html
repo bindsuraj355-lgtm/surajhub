@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket — Suraj Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">SURAJ <span>HUB</span></a>
+        <nav class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="movies.html" class="nav-link">Movies</a>
+            <a href="serials.html" class="nav-link">Serials</a>
+            <a href="cricket.html" class="nav-link active">Cricket</a>
+            <a href="music.html" class="nav-link">Music</a>
+        </nav>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search matches...">
+        </div>
+    </header>
+
+    <main>
+        <div class="page-banner">
+            <a href="index.html" class="back-btn">← Back to Home</a>
+            <h1>🏏 Live Cricket & Highlights</h1>
+            <p>Watch live international T20s, ODIs, league matches, and full highlights in HD.</p>
+        </div>
+
+        <div class="grid" id="listGrid"></div>
+    </main>
+
+    <div class="modal" id="playerModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Title</h3>
+                <button class="close-btn" onclick="closePlayer()">&times;</button>
+            </div>
+            <div class="player-screen">
+                <div style="font-size: 3.5rem; color: var(--live-green); margin-bottom: 1rem;">▶</div>
+                <p style="font-weight: 600; font-size: 1.1rem;">Live Cricket Feed — Suraj Hub</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Attach your HLS (.m3u8) live cricket stream URL here</p>
+            </div>
+            <div class="modal-info">
+                <p id="modalMeta" style="color: var(--live-green); font-weight: 600; margin-bottom: 0.4rem;"></p>
+                <p id="modalDesc" style="color: var(--text-muted);"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Suraj Hub Entertainment. Movies • Serials • Live Cricket • Music.</footer>
+
+    <script>
+        const matches = [
+            { title: "IND vs AUS — 3rd T20I", meta: "LIVE • International T20 • Mumbai", badge: "● LIVE", isLive: true, desc: "Live coverage with real-time scorecard and English/Hindi commentary.", img: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=600&q=80" },
+            { title: "SA vs NZ — 2nd ODI", meta: "LIVE • 2nd Innings • Cape Town", badge: "● LIVE", isLive: true, desc: "Ball-by-ball live HD broadcast from Newlands Cricket Ground.", img: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=600&q=80" },
+            { title: "Premier T20 League: Qualifier", meta: "Highlights • Full Match Replay", badge: "HIGHLIGHTS", isLive: false, desc: "Watch every six, wicket, and the thrilling final-over finish.", img: "https://images.unsplash.com/photo-1624526267942-ab0ff8a3e972?auto=format&fit=crop&w=600&q=80" },
+            { title: "IND vs ENG — Test Day 4", meta: "Session Recap • HD", badge: "REPLAY", isLive: false, desc: "Complete recap of the afternoon session wickets and centuries.", img: "https://images.unsplash.com/photo-1589801258579-18e091f4ca26?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        function render(list) {
+            document.getElementById('listGrid').innerHTML = list.map(m => `
+                <div class="card" onclick="openPlayer('${m.title.replace(/'/g, "\\'")}', '${m.meta}', '${m.desc.replace(/'/g, "\\'")}')">
+                    <div class="card-thumb">
+                        <span class="card-badge ${m.isLive ? 'live' : ''}">${m.badge}</span>
+                        <img src="${m.img}" alt="${m.title}" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${m.title}</div>
+                        <div class="card-meta">${m.meta}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            render(matches.filter(m => m.title.toLowerCase().includes(q) || m.meta.toLowerCase().includes(q)));
+        });
+
+        function openPlayer(title, meta, desc) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMeta').textContent = meta;
+            document.getElementById('modalDesc').textContent = desc;
+            document.getElementById('playerModal').classList.add('open');
+        }
+        function closePlayer() { document.getElementById('playerModal').classList.remove('open'); }
+        document.getElementById('playerModal').addEventListener('click', (e) => { if (e.target.id === 'playerModal') closePlayer(); });
+
+        render(matches);
+    </script>
+</body>
+</html>
