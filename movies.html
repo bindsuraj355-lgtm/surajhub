@@ -3,48 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Movies — Suraj Hub</title>
+    <title>Music — Suraj Hub</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .track-list { list-style: none; margin-top: 1rem; border-top: 1px solid var(--border); }
+        .track-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+            padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border);
+            cursor: pointer; transition: background 0.2s;
+        }
+        .track-item:hover { background: var(--bg-hover); }
+        .track-item.playing { color: var(--accent); font-weight: 700; }
+        .track-num { color: var(--text-muted); margin-right: 0.6rem; font-size: 0.9rem; }
+        .play-pill {
+            background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700;
+            padding: 0.25rem 0.7rem; border-radius: 12px; white-space: nowrap;
+        }
+        .now-playing-bar { background: #000; padding: 1rem; text-align: center; border-bottom: 1px solid var(--border); }
+        .embed-frame { width: 100%; height: 315px; border: none; border-radius: 8px; margin-top: 0.75rem; background: #111; }
+        .song-preview-list {
+            margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--border);
+            font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;
+        }
+        .ext-link {
+            display: inline-block; margin-top: 0.6rem; color: #38bdf8;
+            font-size: 0.85rem; text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
     <header>
         <a href="index.html" class="logo">SURAJ <span>HUB</span></a>
         <nav class="nav-links">
             <a href="index.html" class="nav-link">Home</a>
-            <a href="movies.html" class="nav-link active">Movies</a>
+            <a href="movies.html" class="nav-link">Movies</a>
             <a href="serials.html" class="nav-link">Serials</a>
             <a href="cricket.html" class="nav-link">Cricket</a>
-            <a href="music.html" class="nav-link">Music</a>
+            <a href="music.html" class="nav-link active">Music</a>
         </nav>
         <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search movies...">
+            <input type="text" id="searchInput" placeholder="Search playlists or songs...">
         </div>
     </header>
 
     <main>
         <div class="page-banner">
             <a href="index.html" class="back-btn">← Back to Home</a>
-            <h1>🎬 Movies Library</h1>
-            <p>Stream the latest Bollywood, Hollywood, and South Indian blockbusters in HD.</p>
+            <h1>🎵 Music & Playlists</h1>
+            <p>Click any playlist below to view all songs and start listening on Suraj Hub.</p>
         </div>
-
         <div class="grid" id="listGrid"></div>
     </main>
 
     <div class="modal" id="playerModal">
-        <div class="modal-box">
+        <div class="modal-box" style="max-height: 90vh; overflow-y: auto;">
             <div class="modal-header">
-                <h3 id="modalTitle">Title</h3>
+                <h3 id="modalTitle">Playlist</h3>
                 <button class="close-btn" onclick="closePlayer()">&times;</button>
             </div>
-            <div class="player-screen">
-                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 1rem;">▶</div>
-                <p style="font-weight: 600; font-size: 1.1rem;">Playing Movie on Suraj Hub</p>
-                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Attach your MP4/HLS movie stream URL here</p>
+            <div class="now-playing-bar">
+                <p id="activeSongTitle" style="font-weight: 700; font-size: 1.1rem;">Select a track below</p>
+                <div id="playerContainer"></div>
+                <a id="externalStreamLink" class="ext-link" href="#" target="_blank" rel="noopener noreferrer">Open on Streaming Platform ↗</a>
             </div>
             <div class="modal-info">
-                <p id="modalMeta" style="color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;"></p>
-                <p id="modalDesc" style="color: var(--text-muted);"></p>
+                <p id="modalMeta" style="color: var(--accent); font-weight: 600; margin-bottom: 0.3rem;"></p>
+                <ul class="track-list" id="modalTrackList"></ul>
             </div>
         </div>
     </div>
@@ -52,45 +76,57 @@
     <footer>&copy; 2026 Suraj Hub Entertainment. Movies • Serials • Live Cricket • Music.</footer>
 
     <script>
-        const movies = [
-            { title: "Galactic Horizon", meta: "2026 • Sci-Fi • 2h 18m", badge: "4K HD", desc: "A deep-space rescue crew uncovers an ancient signal beyond Neptune.", img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80" },
-            { title: "Midnight in Mumbai", meta: "2025 • Thriller • 2h 05m", badge: "HD", desc: "One rainy night connects four strangers in a high-stakes mystery.", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80" },
-            { title: "Shadow Protocol", meta: "2026 • Action • 2h 12m", badge: "NEW", desc: "An undercover agent races against time across three continents.", img: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80" },
-            { title: "The Last Monsoon", meta: "2025 • Drama • 1h 58m", badge: "HD", desc: "A heartfelt journey of reunion in a coastal village.", img: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=600&q=80" },
-            { title: "Desert Stormers", meta: "2026 • Adventure • 2h 10m", badge: "4K HD", desc: "An expedition team crosses uncharted dunes to recover a lost artifact.", img: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=600&q=80" },
-            { title: "Echoes of Tomorrow", meta: "2025 • Mystery • 1h 54m", badge: "HD", desc: "A scientist discovers messages arriving from 24 hours in the future.", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80" }
-        ];
-
-        function render(list) {
-            document.getElementById('listGrid').innerHTML = list.map(m => `
-                <div class="card" onclick="openPlayer('${m.title.replace(/'/g, "\\'")}', '${m.meta}', '${m.desc.replace(/'/g, "\\'")}')">
-                    <div class="card-thumb">
-                        <span class="card-badge">${m.badge}</span>
-                        <img src="${m.img}" alt="${m.title}" loading="lazy">
-                    </div>
-                    <div class="card-body">
-                        <div class="card-title">${m.title}</div>
-                        <div class="card-meta">${m.meta}</div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase();
-            render(movies.filter(m => m.title.toLowerCase().includes(q) || m.meta.toLowerCase().includes(q)));
-        });
-
-        function openPlayer(title, meta, desc) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalMeta').textContent = meta;
-            document.getElementById('modalDesc').textContent = desc;
-            document.getElementById('playerModal').classList.add('open');
-        }
-        function closePlayer() { document.getElementById('playerModal').classList.remove('open'); }
-        document.getElementById('playerModal').addEventListener('click', (e) => { if (e.target.id === 'playerModal') closePlayer(); });
-
-        render(movies);
-    </script>
-</body>
-</html>
+        const playlists = [
+            {
+                title: "🔥 Trending Indian Songs",
+                meta: "Playlist • 6 Tracks",
+                badge: "TRENDING",
+                img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80",
+                songs: [
+                    { name: "Ashke – Karan Aujla", ytId: "", url: "https://music.youtube.com/search?q=ashke" },
+                    { name: "Luxury – Cheema Y, Gur Sidhu", ytId: "mXpvbLDEVgQ", url: "https://www.youtube.com/watch?v=mXpvbLDEVgQ" },
+                    { name: "Louie V – Cheema Y, Gur Sidhu", ytId: "sxqm5f7SVYY", url: "https://www.youtube.com/watch?v=sxqm5f7SVYY" },
+                    { name: "Gehra Hua – Arijit Singh", ytId: "GIy0QNHBmIA", url: "https://www.jiosaavn.com/song/gehra-hua/QQ8jRRlhBEs" },
+                    { name: "Dilruba Dilnasheen – Rito Riba", ytId: "b9VKojI3vfo", url: "https://www.jiosaavn.com/song/dilruba-dilnasheen/OTsCXllZeFU" },
+                    { name: "Daddy Cool – KING Version", ytId: "0oXa36FPddw", url: "https://www.jiosaavn.com/song/daddy-cool-king-version-from-king/FCElWQVcGnI" }
+                ]
+            },
+            {
+                title: "🎵 Latest Punjabi Vibes",
+                meta: "Playlist • 6 Tracks",
+                badge: "PUNJABI",
+                img: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=600&q=80",
+                songs: [
+                    { name: "Ashke – Karan Aujla", ytId: "", url: "https://music.youtube.com/search?q=ashke" },
+                    { name: "Leeli Feeli – Pardeep Sran", ytId: "", url: "https://www.jiosaavn.com/song/leeli-feeli/F1kcfCx6UQs" },
+                    { name: "Dream Girl – Jordan Sandhu", ytId: "", url: "https://gaana.com/song/dream-girl-JbD2gQqv3n" },
+                    { name: "Hindostan Pakistan – Kaka", ytId: "", url: "https://www.jiosaavn.com/song/pakistan-hindustan/XV8JBUZyc2s" },
+                    { name: "Glassy – Jazzy B", ytId: "xxjJ8KjTjWU", url: "https://www.jiosaavn.com/song/glassy/JlscACtFZHw" },
+                    { name: "Luxury – Cheema Y", ytId: "mXpvbLDEVgQ", url: "https://www.youtube.com/watch?v=mXpvbLDEVgQ" }
+                ]
+            },
+            {
+                title: "❤️ Romantic Bollywood",
+                meta: "Playlist • 6 Tracks",
+                badge: "ROMANTIC",
+                img: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=600&q=80",
+                songs: [
+                    { name: "Arz Kiya Hai", ytId: "", url: "https://www.jiosaavn.com/song/arz-kiya-hai-%7C-coke-studio-bharat/EwQCHCQCR0Y" },
+                    { name: "Gehra Hua", ytId: "GIy0QNHBmIA", url: "https://www.jiosaavn.com/song/gehra-hua/QQ8jRRlhBEs" },
+                    { name: "Shararat", ytId: "r37fD3BWazo", url: "https://www.youtube.com/watch?v=r37fD3BWazo" },
+                    { name: "Vaaroon Forever", ytId: "SQ4jZ-EAL88", url: "https://www.youtube.com/watch?v=2VuqX_ygwSc" },
+                    { name: "Kesariya", ytId: "", url: "https://www.jiosaavn.com/song/kesariya/BRpGZEd7ZAs" },
+                    { name: "O Maahi", ytId: "", url: "https://www.jiosaavn.com/song/o-maahi/BwsYdR1jRHI" }
+                ]
+            },
+            {
+                title: "🌙 Late-Night & Chill",
+                meta: "Playlist • 6 Tracks",
+                badge: "CHILL",
+                img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80",
+                songs: [
+                    { name: "Bairan – Banjaare", ytId: "8TnCuvYh_Aw", url: "https://www.jiosaavn.com/song/bairan/HRoqBycHAnU" },
+                    { name: "Tu Hai Kahan – AUR", ytId: "A7NDb0iDZd0", url: "https://music.apple.com/in/song/tu-hai-kahan/1712068013" },
+                    { name: "Husn – Anuv Jain", ytId: "gJLVTKhTnog", url: "https://www.jiosaavn.com/song/husn/KFgRSTx4UUA" },
+                    { name: "Jo Tum Mere Ho – Anuv Jain", ytId: "ilNt2bikxDI", url: "https://www.youtube.com/watch?v=wmUJwQNGK3k" },
+                    { name: "Heeriye – Jasleen Royal", ytId: "RLzC55ai0eo", url: "
