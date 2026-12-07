@@ -5,6 +5,175 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Music — Suraj Hub</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            padding-bottom: 95px; /* Space for the bottom music bar */
+        }
+        .playlist-section {
+            margin-bottom: 2.8rem;
+        }
+        .playlist-title {
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            padding-left: 0.8rem;
+            border-left: 4px solid var(--accent);
+        }
+        .song-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .song-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s;
+        }
+        .song-item:hover,
+        .song-item.playing {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background: var(--bg-hover);
+        }
+        .song-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+        .song-item.playing .song-info h4 {
+            color: var(--accent);
+        }
+        .song-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .play-circle {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* Hidden YouTube Audio Engine (Keeps users 100% on your site) */
+        #hidden-yt-engine {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Native Suraj Hub Bottom Music Bar */
+        .music-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 19, 28, 0.98);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 0.85rem 5%;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            z-index: 300;
+        }
+        .music-bar.active {
+            display: flex;
+        }
+        .now-playing {
+            min-width: 180px;
+        }
+        .now-playing h4 {
+            font-size: 0.98rem;
+            color: #fff;
+        }
+        .now-playing p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 520px;
+            gap: 0.4rem;
+        }
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .ctrl-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.3rem;
+        }
+        .ctrl-btn:hover {
+            color: var(--accent);
+        }
+        .ctrl-btn.main-play {
+            background: var(--accent);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .ctrl-btn.main-play:hover {
+            background: var(--accent-hover);
+            color: #fff;
+        }
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            width: 100%;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .progress-bar {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+            height: 4px;
+        }
+        .volume-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 120px;
+        }
+        .volume-wrap input {
+            width: 85px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .volume-wrap { display: none; }
+            .now-playing { min-width: 120px; }
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -17,79 +186,249 @@
             <a href="music.html" class="nav-link active">Music</a>
         </nav>
         <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search songs & playlists...">
+            <input type="text" id="searchInput" placeholder="Search songs or artists...">
         </div>
     </header>
 
     <main>
         <div class="page-banner">
             <a href="index.html" class="back-btn">← Back to Home</a>
-            <h1>🎵 Music & Playlists</h1>
-            <p>Listen to top Bollywood hits, indie tracks, acoustic sessions, and 24/7 radio.</p>
+            <h1>🎵 Suraj Hub Music</h1>
+            <p>Click any song to listen directly on Suraj Hub without leaving this page.</p>
         </div>
 
-        <div class="grid" id="listGrid"></div>
+        <div id="playlistsContainer"></div>
     </main>
 
-    <div class="modal" id="playerModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3 id="modalTitle">Title</h3>
-                <button class="close-btn" onclick="closePlayer()">&times;</button>
+    <!-- Hidden Audio Stream Frame -->
+    <div id="hidden-yt-engine">
+        <div id="yt-audio-player"></div>
+    </div>
+
+    <!-- Native On-Page Bottom Music Player -->
+    <div class="music-bar" id="musicBar">
+        <div class="now-playing">
+            <h4 id="barTitle">Select a song</h4>
+            <p id="barArtist">Suraj Hub Audio</p>
+        </div>
+
+        <div class="player-controls">
+            <div class="control-buttons">
+                <button class="ctrl-btn" onclick="prevSong()" title="Previous">⏮</button>
+                <button class="ctrl-btn main-play" id="playPauseBtn" onclick="togglePlay()">▶</button>
+                <button class="ctrl-btn" onclick="nextSong()" title="Next">⏭</button>
             </div>
-            <div class="player-screen">
-                <div style="font-size: 3.5rem; color: var(--accent); margin-bottom: 1rem;">♫</div>
-                <p style="font-weight: 600; font-size: 1.1rem;">Playing Audio on Suraj Hub</p>
-                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Attach your &lt;audio&gt; MP3/AAC stream URL here</p>
+            <div class="progress-wrap">
+                <span id="currentTime">0:00</span>
+                <input type="range" id="seekBar" class="progress-bar" value="0" min="0" max="100" oninput="seekTo(this.value)">
+                <span id="totalTime">0:00</span>
             </div>
-            <div class="modal-info">
-                <p id="modalMeta" style="color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;"></p>
-                <p id="modalDesc" style="color: var(--text-muted);"></p>
-            </div>
+        </div>
+
+        <div class="volume-wrap">
+            <span>🔊</span>
+            <input type="range" min="0" max="100" value="85" oninput="setVolume(this.value)">
         </div>
     </div>
 
     <footer>&copy; 2026 Suraj Hub Entertainment. Movies • Serials • Live Cricket • Music.</footer>
 
+    <!-- Load YouTube IFrame API in background for on-page audio playback -->
+    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
-        const tracks = [
-            { title: "Top 50 Bollywood & Indie Hits", meta: "Playlist • 50 Tracks • Lossless", badge: "TOP CHARTS", desc: "Non-stop chartbusters, acoustic sessions, and trending party anthems.", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80" },
-            { title: "Lo-Fi Chill & Focus Beats", meta: "24/7 Live Radio • Instrumental", badge: "LIVE RADIO", desc: "Relaxing ambient beats for late-night study, coding, or unwinding.", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80" },
-            { title: "Unplugged Sufi Nights", meta: "Album • 14 Tracks", badge: "ACOUSTIC", desc: "Soulful live acoustic performances recorded in studio.", img: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=600&q=80" },
-            { title: "Retro 90s Evergreen Melodies", meta: "Playlist • 40 Tracks", badge: "CLASSIC", desc: "Timeless romantic hits and golden era classics.", img: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=600&q=80" },
-            { title: "Workout & High-Energy Bass", meta: "Mix • 30 Tracks", badge: "FITNESS", desc: "High-tempo electronic and hip-hop tracks to power your workout.", img: "https://images.unsplash.com/photo-1571330735066-03aaa9429d89?auto=format&fit=crop&w=600&q=80" }
+        const playlists = [
+            {
+                category: "🔥 1. Trending Indian Songs",
+                songs: [
+                    { title: "Ashke", artist: "Karan Aujla", videoId: "nJ6A6GC_ki4" },
+                    { title: "Luxury", artist: "Cheema Y, Gur Sidhu", videoId: "q2g955hR9tY" },
+                    { title: "Louie V", artist: "Cheema Y, Gur Sidhu", videoId: "kR5M7G5t8W4" },
+                    { title: "Gehra Hua", artist: "Arijit Singh", videoId: "-_1sK2TGKBE" },
+                    { title: "Dilruba Dilnasheen", artist: "Rito Riba", videoId: "lyZgANb1Xoc" },
+                    { title: "Daddy Cool", artist: "KING Version", videoId: "atjOcJftYeQ" }
+                ]
+            },
+            {
+                category: "🎵 2. Latest Punjabi Vibes",
+                songs: [
+                    { title: "Ashke", artist: "Karan Aujla", videoId: "nJ6A6GC_ki4" },
+                    { title: "Leeli Feeli", artist: "Pardeep Sran", videoId: "EkLs47VrvQY" },
+                    { title: "Dream Girl", artist: "Jordan Sandhu", videoId: "kEDZnr5O6fY" },
+                    { title: "Hindostan Pakistan", artist: "Kaka", videoId: "0gFszlJ_vNM" },
+                    { title: "Glassy", artist: "Jazzy B", videoId: "dzrvlCCVLHk" },
+                    { title: "Luxury", artist: "Cheema Y", videoId: "q2g955hR9tY" }
+                ]
+            },
+            {
+                category: "❤️ 3. Romantic Bollywood",
+                songs: [
+                    { title: "Arz Kiya Hai", artist: "Anuv Jain", videoId: "Kg8_ADYhYWE" },
+                    { title: "Gehra Hua", artist: "Arijit Singh", videoId: "-_1sK2TGKBE" },
+                    { title: "Shararat", artist: "Madhubanti Bagchi, Jasmine Sandlas", videoId: "c6zQ2f0x9wM" },
+                    { title: "Vaaroon Forever", artist: "Shreya Ghoshal, Romy", videoId: "SQ4jZ-EAL88" },
+                    { title: "Kesariya", artist: "Arijit Singh", videoId: "6mr4cYJ7yew" },
+                    { title: "O Maahi", artist: "Arijit Singh", videoId: "yWo9_7I58Bc" }
+                ]
+            },
+            {
+                category: "🌙 4. Late-Night and Chill",
+                songs: [
+                    { title: "Bairan", artist: "Banjaare", videoId: "n0kh1gSdPFc" },
+                    { title: "Tu Hai Kahan", artist: "AUR", videoId: "Y5m3FAxatX4" },
+                    { title: "Husn", artist: "Anuv Jain", videoId: "0IIJxkDtkHY" },
+                    { title: "Jo Tum Mere Ho", artist: "Anuv Jain", videoId: "ilNt2bikxDI" },
+                    { title: "Heeriye", artist: "Jasleen Royal, Arijit Singh", videoId: "RLzC55ai0eo" },
+                    { title: "Maan Meri Jaan", artist: "KING", videoId: "_9FyH8PmRSU" }
+                ]
+            }
         ];
 
-        function render(list) {
-            document.getElementById('listGrid').innerHTML = list.map(t => `
-                <div class="card" onclick="openPlayer('${t.title.replace(/'/g, "\\'")}', '${t.meta}', '${t.desc.replace(/'/g, "\\'")}')">
-                    <div class="card-thumb">
-                        <span class="card-badge">${t.badge}</span>
-                        <img src="${t.img}" alt="${t.title}" loading="lazy">
-                    </div>
-                    <div class="card-body">
-                        <div class="card-title">${t.title}</div>
-                        <div class="card-meta">${t.meta}</div>
-                    </div>
-                </div>
-            `).join('');
+        // Flatten all songs for Next/Previous controls
+        const allSongs = playlists.flatMap(group => group.songs);
+        let currentSongIndex = -1;
+        let ytPlayer = null;
+        let playerReady = false;
+        let progressTimer = null;
+
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('yt-audio-player', {
+                height: '1',
+                width: '1',
+                playerVars: {
+                    autoplay: 0,
+                    controls: 0,
+                    disablekb: 1,
+                    fs: 0,
+                    modestbranding: 1,
+                    rel: 0
+                },
+                events: {
+                    onReady: () => { playerReady = true; },
+                    onStateChange: onPlayerStateChange
+                }
+            });
         }
 
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase();
-            render(tracks.filter(t => t.title.toLowerCase().includes(q) || t.meta.toLowerCase().includes(q)));
+        function onPlayerStateChange(event) {
+            const btn = document.getElementById('playPauseBtn');
+            if (event.data === YT.PlayerState.PLAYING) {
+                btn.textContent = '⏸';
+                startProgressLoop();
+            } else if (event.data === YT.PlayerState.PAUSED) {
+                btn.textContent = '▶';
+                clearInterval(progressTimer);
+            } else if (event.data === YT.PlayerState.ENDED) {
+                nextSong(); // Auto-play next track on your website
+            }
+        }
+
+        function playSongByIndex(index) {
+            if (index < 0 || index >= allSongs.length) return;
+            currentSongIndex = index;
+            const song = allSongs[index];
+
+            document.getElementById('musicBar').classList.add('active');
+            document.getElementById('barTitle').textContent = song.title;
+            document.getElementById('barArtist').textContent = song.artist;
+            document.getElementById('playPauseBtn').textContent = '⏸';
+
+            if (playerReady && ytPlayer) {
+                ytPlayer.loadVideoById(song.videoId);
+            }
+
+            renderPlaylists(document.getElementById('searchInput').value);
+        }
+
+        function togglePlay() {
+            if (!playerReady || currentSongIndex === -1) return;
+            const state = ytPlayer.getPlayerState();
+            if (state === YT.PlayerState.PLAYING) {
+                ytPlayer.pauseVideo();
+            } else {
+                ytPlayer.playVideo();
+            }
+        }
+
+        function nextSong() {
+            const next = (currentSongIndex + 1) % allSongs.length;
+            playSongByIndex(next);
+        }
+
+        function prevSong() {
+            const prev = (currentSongIndex - 1 + allSongs.length) % allSongs.length;
+            playSongByIndex(prev);
+        }
+
+        function seekTo(percent) {
+            if (!playerReady) return;
+            const duration = ytPlayer.getDuration();
+            ytPlayer.seekTo((percent / 100) * duration, true);
+        }
+
+        function setVolume(val) {
+            if (playerReady) ytPlayer.setVolume(val);
+        }
+
+        function formatTime(sec) {
+            if (!sec || isNaN(sec)) return '0:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function startProgressLoop() {
+            clearInterval(progressTimer);
+            progressTimer = setInterval(() => {
+                if (!playerReady) return;
+                const cur = ytPlayer.getCurrentTime();
+                const dur = ytPlayer.getDuration();
+                if (dur > 0) {
+                    document.getElementById('seekBar').value = (cur / dur) * 100;
+                    document.getElementById('currentTime').textContent = formatTime(cur);
+                    document.getElementById('totalTime').textContent = formatTime(dur);
+                }
+            }, 500);
+        }
+
+        function renderPlaylists(filter = "") {
+            const container = document.getElementById("playlistsContainer");
+            const q = filter.toLowerCase();
+            let runningIndex = 0;
+
+            container.innerHTML = playlists.map(group => {
+                const groupItems = group.songs.map(song => {
+                    const idx = runningIndex++;
+                    const matches = song.title.toLowerCase().includes(q) || song.artist.toLowerCase().includes(q);
+                    if (!matches) return "";
+                    const isPlaying = idx === currentSongIndex;
+
+                    return `
+                        <div class="song-item ${isPlaying ? 'playing' : ''}" onclick="playSongByIndex(${idx})">
+                            <div class="song-info">
+                                <h4>${song.title}</h4>
+                                <p>${song.artist}</p>
+                            </div>
+                            <div class="play-circle">${isPlaying ? '♫' : '▶'}</div>
+                        </div>
+                    `;
+                }).join("");
+
+                if (!groupItems.trim()) return "";
+
+                return `
+                    <section class="playlist-section">
+                        <h2 class="playlist-title">${group.category}</h2>
+                        <div class="song-list">${groupItems}</div>
+                    </section>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+            renderPlaylists(e.target.value);
         });
 
-        function openPlayer(title, meta, desc) {
-            document.getElementById('modalTitle').textContent = title;
-            document.getElementById('modalMeta').textContent = meta;
-            document.getElementById('modalDesc').textContent = desc;
-            document.getElementById('playerModal').classList.add('open');
-        }
-        function closePlayer() { document.getElementById('playerModal').classList.remove('open'); }
-        document.getElementById('playerModal').addEventListener('click', (e) => { if (e.target.id === 'playerModal') closePlayer(); });
-
-        render(tracks);
+        renderPlaylists();
     </script>
 </body>
 </html>
